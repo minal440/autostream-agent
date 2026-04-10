@@ -15,7 +15,11 @@ def detect_intent(user):
     elif any(x in user for x in ["buy", "subscribe", "i want", "sign up", "get started"]):
         return "high_intent"
     
-    elif any(x in user for x in ["price", "plan", "refund", "support"]):
+    elif any(x in user for x in [
+        "price", "pricing", "plan", "plans",
+        "feature", "features",
+        "refund", "support"
+    ]):
         return "inquiry"
     
     return "unknown"
@@ -23,7 +27,8 @@ def detect_intent(user):
 def answer_from_kb(query):
     query = query.lower()
 
-    if "price" in query or "plan" in query:
+    
+    if any(x in query for x in ["price", "pricing", "plan", "plans", "feature", "features"]):
         basic = kb["pricing"]["basic"]
         pro = kb["pricing"]["pro"]
 
@@ -44,7 +49,7 @@ Pro Plan: {pro['price']}
     if "support" in query:
         return kb["policies"]["support"]
 
-    return "I couldn't find that info. Ask about pricing or policies."
+    return "I couldn't find that info. Ask about pricing or features."
 
 state = {
     "name": None,
@@ -93,4 +98,4 @@ while True:
         print("Bot:", response)
 
     else:
-        print("Bot: I'm not sure I understood. Ask about pricing or say 'I want to get started'.")
+        print("Bot: I'm not sure I understood. Ask about pricing, features, or say 'I want to get started'.")
