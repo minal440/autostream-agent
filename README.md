@@ -1,125 +1,115 @@
-# AutoStream Conversational AI Agent
+# AutoStream Agent
 
-## Repository Link
+A conversational AI agent for **AutoStream**, a fictional video-editing SaaS for creators. It answers questions from the company's **PDF documents** with retrieval-augmented generation (RAG), checks every answer for **hallucinations**, and captures sales leads through a validated tool call. It's built as a **LangGraph** state graph.
 
-https://github.com/minal440/autostream-agent
+> **v2 (Dec 2026)** is a rewrite of the first rule-based version. v1 matched keywords and returned fixed text from a JSON file. v2 adds real retrieval over PDFs, an LLM, a hallucination check, evaluation and CI.
 
-## Project Overview
+## What it does
 
-This project implements a **Conversational AI Agent** for a fictional SaaS product **AutoStream**, which provides automated video editing tools for content creators.
-
-The agent is designed to:
-
-* Understand user intent
-* Answer queries using a knowledge base (RAG)
-* Identify high-intent users
-* Capture leads via a tool-based workflow
-
-## Features
-
-### 1. Intent Detection
-
-The agent classifies user input into:
-
-* Greeting
-* Product/price inquiry
-* High-intent (ready to sign up)
-
-A rule-based approach is used for reliability, with support for future LLM-based upgrades.
-
-### 2. RAG (Retrieval-Augmented Generation)
-
-The agent retrieves answers from a local JSON knowledge base containing:
-
-* Pricing details
-* Features
-* Company policies
-
-This ensures responses are accurate, consistent, and grounded in predefined data.
-
-### 3. Lead Capture Tool
-
-When high intent is detected, the agent:
-
-* Collects:
-
-  * Name
-  * Email
-  * Creator Platform (YouTube, Instagram, etc.)
-* Calls a mock API function **only after all details are collected**
-
-```python
-def mock_lead_capture(name, email, platform):
-    print(f"Lead captured successfully: {name}, {email}, {platform}")
 ```
-## Conversation Flow
+You: Which plan has 4K?
+Bot: The Pro plan costs $79 per month. It includes unlimited videos, 4K resolution exports and AI captions.
+     (Source: AutoStream_Pricing.pdf)
+You: Do you sell pizza?
+Bot: I don't have that information. I can help with AutoStream's plans, pricing, features and policies...
+You: I want to sign up
+Bot: Great! Let's get you started. What's your name?
+```
 
-1. User initiates conversation
-2. Agent identifies intent
-3. Agent retrieves relevant information (RAG)
-4. User expresses high intent
-5. Agent collects lead details step-by-step
-6. Lead capture function is executed
+## How it works
 
-## Tech Stack
+```
+START ─► lead in progress? ── yes ─► collect_lead (validate field, call CRM tool when complete) ─► END
+              │ no
+              ▼
+          classify ── greeting ─► greet ─► END
+              │      high_intent ─► start_lead ─► END
+              │ inquiry / unknown
+              ▼
+          retrieve ── best score too low ─► no_answer ("I don't have that information") ─► END
+              │
+              ▼
+          generate (LLM, or document sentences if no LLM) ─► verify (hallucination check) ─► END
+```
 
-* Python 3.9+
-* JSON-based knowledge base (RAG)
-* Rule-based intent detection
-* Stateful conversation management (Python dictionary)
-* CLI-based interface
+| Part | File | How |
+| --- | --- | --- |
+| Document ingestion | `autostream/ingest.py` | Reads PDFs with `pypdf` and packs whole sentences into ~300-character chunks with one sentence of overlap |
+| Embeddings | `autostream/embeddings.py` | `sentence-transformers` (all-MiniLM-L6-v2) locally, or TF-IDF when no model is available |
+| Vector store | `autostream/store.py` | Chroma collection with cosine similarity and stable tie-breaking |
+| Intent | `autostream/intent.py` | LLM with structured JSON output validated by Pydantic; falls back to word-boundary rules |
+| Answering | `autostream/agent.py` | LLM answers only from the retrieved context; with no LLM, the most relevant source sentences are quoted |
+| Hallucination check | `autostream/grounding.py` | Each answer sentence is checked against the sources, see below |
+| Lead tool | `autostream/tools.py` | Pydantic-validated name, email and platform; CRM call retried with exponential backoff |
+| Memory | `autostream/agent.py` | LangGraph `MemorySaver` keeps each conversation's state by session id |
+| API | `api.py` | FastAPI `POST /chat` and `GET /health` |
 
-## How to Run
+### The hallucination check
 
-1. Clone the repository:
+Each sentence of an answer must pass four tests against the retrieved text. If an LLM answer fails, the agent replaces it with sentences quoted from the documents.
+
+1. **Quantities with units:** "$99 per month" or "10 GB" must appear in the sources. Checking the unit catches "10 GB" even though "10 videos" exists.
+2. **Names:** product and company names (Snapchat, PayPal, Windows) must appear in the sources.
+3. **Meaning:** the sentence must be similar to at least one source sentence.
+4. **Polarity:** a sentence that nearly matches a source must not flip its negation ("has a desktop app" against "there is no desktop app").
+
+## Results
+
+Measured on 24 golden questions (20 answerable, 4 out of scope) and 20 hallucination cases (10 correct answers, 10 wrong ones). Run `python eval/run_eval.py` to reproduce.
+
+| Metric | TF-IDF, no LLM |
+| --- | --- |
+| Retrieval hit@1 | 95% |
+| Retrieval hit@3 | 100% |
+| Answer accuracy | 88% |
+| Out-of-scope refusal | 100% |
+| Hallucinations caught | 90% |
+| Correct answers wrongly flagged | 10% |
+
+**Chunk-size experiment** (`python eval/chunking.py`): 300-character chunks gave the best answer accuracy (88%) and hit@1 (95%), against 83% / 90% for 150 characters and 88% / 90% for 600.
+
+**Known limits:**
+- The dataset is small and was written alongside the code, so treat the numbers as a regression baseline, not a benchmark.
+- TF-IDF matches words, not meaning. "What languages do captions support?" also pulls in the support policy because of the word "support". The neural embedder handles this better.
+- The thresholds for `sentence-transformers` in `config.py` are starting values. Run the evaluation with that embedder and adjust them.
+
+## Run it
 
 ```bash
 git clone https://github.com/minal440/autostream-agent
 cd autostream-agent
-```
-2. Install dependencies:
-
-```bash
 pip install -r requirements.txt
+pip install sentence-transformers          # optional, recommended: real neural embeddings
+
+python app.py --debug                       # chat in the terminal, with intent/grounding details
+uvicorn api:app --reload                    # REST API on http://localhost:8000/docs
 ```
 
-3. Run the application:
+**Choosing the LLM** (set environment variables):
+
+| Setting | Uses |
+| --- | --- |
+| `GROQ_API_KEY=...` | Groq, Llama 3.1 8B (set `LLM_MODEL` to change the model) |
+| `LLM_PROVIDER=ollama` | A local model through Ollama (default `llama3.2:3b`) |
+| `LLM_PROVIDER=none` | No LLM: answers are quoted straight from the documents |
+
+## Tests and CI
 
 ```bash
-python app.py
+pip install -r requirements-dev.txt
+pytest -q                                   # 49 tests
 ```
 
----
+The tests cover ingestion, intent rules, the hallucination check, the lead tool's validation and retries, and the full graph. They use a fake LLM to test good, malformed, failing and hallucinating responses. Two tests are **evaluation gates**: they fail the build if retrieval, answer accuracy, refusals or hallucination detection fall below the recorded baseline.
 
-## Architecture Explanation
+GitHub Actions runs everything on every push and pull request, and writes the evaluation table to the run summary.
 
-The system is designed using a modular architecture that separates intent detection, retrieval, and action execution.
+## Project layout
 
-A lightweight state management system (Python dictionary) is used to maintain context across multiple conversation turns, enabling a smooth and guided lead capture experience.
-
-The RAG pipeline is implemented using a structured JSON knowledge base, ensuring deterministic and accurate responses instead of relying on generative outputs. This improves reliability and avoids hallucination.
-
-The lead capture process is implemented as a gated workflow, where user details (name, email, platform) are collected sequentially. The tool (API function) is triggered only after all required inputs are received, preventing premature execution.
-
-The architecture is designed to be easily extendable to LLM-based intent detection and vector database-based retrieval.
-
-## WhatsApp Integration (Approach)
-
-This agent can be integrated with WhatsApp using **Twilio APIs**.
-
-* Incoming messages are received via webhooks
-* Backend processes messages using agent logic
-* Responses are sent back via Twilio API
-* Session state can be stored using Redis or a database for multi-turn conversations
-
-## Future Improvements
-
-* Integrate LLM-based intent classification (e.g., GPT models)
-* Use vector databases (FAISS) for semantic search
-* Build API layer using FastAPI
-* Add web UI (Streamlit)
-* Integrate with CRM systems for real lead management
-
-
-
----
+```
+autostream/      agent package (ingest, embeddings, store, intent, grounding, tools, llm, agent)
+docs/            the knowledge base: pricing, FAQ and policy PDFs (regenerate with scripts/make_docs.py)
+eval/            golden questions, hallucination cases, evaluation and chunking scripts, results
+tests/           pytest suite
+app.py, api.py   command line and REST API
+```

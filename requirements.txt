@@ -1,5 +1,12 @@
-langchain
-langgraph
-openai
-faiss-cpu
-tiktoken
+langgraph>=1.0
+chromadb>=1.0
+pypdf>=5.0
+numpy>=2.0
+scikit-learn>=1.5
+pydantic>=2.7
+openai>=1.40
+fastapi>=0.115
+uvicorn>=0.30
+# Neural embeddings (recommended on your own machine; downloads a ~90 MB model on first run).
+# Without it the agent uses TF-IDF embeddings automatically.
+# sentence-transformers>=3.0

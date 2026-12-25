@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-evaluate:
+    runs-on: ubuntu-latest
+    env:
+      EMBEDDER: tfidf        # no model download in CI
+      LLM_PROVIDER: none     # no API key in CI; LLM paths are tested with a fake LLM
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: Unit tests and evaluation gates
+        run: pytest -q
+      - name: Evaluation report
+        run: python eval/run_eval.py >> "$GITHUB_STEP_SUMMARY"
