@@ -11,5 +11,5 @@ TOP_K = 3                 # chunks retrieved per question
 # Below MIN_GROUNDING an answer sentence counts as unsupported by the sources.
 THRESHOLDS = {
     "tfidf": {"min_retrieval": 0.05, "min_grounding": 0.20},
-    "sentence-transformers": {"min_retrieval": 0.30, "min_grounding": 0.55},
+    "sentence-transformers": {"min_retrieval": 0.20, "min_grounding": 0.55},
 }

@@ -57,21 +57,20 @@ Each sentence of an answer must pass four tests against the retrieved text. If a
 
 Measured on 24 golden questions (20 answerable, 4 out of scope) and 20 hallucination cases (10 correct answers, 10 wrong ones). Run `python eval/run_eval.py` to reproduce.
 
-| Metric | TF-IDF, no LLM |
-| --- | --- |
-| Retrieval hit@1 | 95% |
-| Retrieval hit@3 | 100% |
-| Answer accuracy | 88% |
-| Out-of-scope refusal | 100% |
-| Hallucinations caught | 90% |
-| Correct answers wrongly flagged | 10% |
+| Metric | TF-IDF, no LLM | Neural embeddings (all-MiniLM-L6-v2), no LLM |
+| --- | --- | --- |
+| Retrieval hit@1 | 95% | 85% |
+| Retrieval hit@3 | 100% | 100% |
+| Answer accuracy | 88% | 100% |
+| Out-of-scope refusal | 100% | 100% |
+| Hallucinations caught | 90% | 100% |
+| Correct answers wrongly flagged | 10% | 10% |
 
 **Chunk-size experiment** (`python eval/chunking.py`): 300-character chunks gave the best answer accuracy (88%) and hit@1 (95%), against 83% / 90% for 150 characters and 88% / 90% for 600.
 
 **Known limits:**
 - The dataset is small and was written alongside the code, so treat the numbers as a regression baseline, not a benchmark.
 - TF-IDF matches words, not meaning. "What languages do captions support?" also pulls in the support policy because of the word "support". The neural embedder handles this better.
-- The thresholds for `sentence-transformers` in `config.py` are starting values. Run the evaluation with that embedder and adjust them.
 
 ## Run it
 
