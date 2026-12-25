@@ -1,0 +1,24 @@
+{"question": "How much does the Basic plan cost?", "source": "AutoStream_Pricing.pdf", "must_include": ["$29"]}
+{"question": "What is the price of Pro per month?", "source": "AutoStream_Pricing.pdf", "must_include": ["$79"]}
+{"question": "How many videos can I make on Basic?", "source": "AutoStream_Pricing.pdf", "must_include": ["10 videos"]}
+{"question": "Which plan exports in 4K?", "source": "AutoStream_Pricing.pdf", "must_include": ["Pro", "4K"]}
+{"question": "What does a yearly Pro subscription cost?", "source": "AutoStream_Pricing.pdf", "must_include": ["$790"]}
+{"question": "Is there a free trial?", "source": "AutoStream_Pricing.pdf", "must_include": ["14-day"]}
+{"question": "How many team seats come with Pro?", "source": "AutoStream_Pricing.pdf", "must_include": ["5 team seats"]}
+{"question": "How much do extra seats cost?", "source": "AutoStream_Pricing.pdf", "must_include": ["$10"]}
+{"question": "Can I get a refund after two weeks?", "source": "AutoStream_Policies.pdf", "must_include": ["7 days"]}
+{"question": "Do Basic users get 24/7 support?", "source": "AutoStream_Policies.pdf", "must_include": ["Pro"]}
+{"question": "Will my videos be used to train AI models?", "source": "AutoStream_Policies.pdf", "must_include": ["never"]}
+{"question": "How long are uploaded videos stored?", "source": "AutoStream_Policies.pdf", "must_include": ["30 days"]}
+{"question": "What happens to my data if I delete my account?", "source": "AutoStream_Policies.pdf", "must_include": ["30 days"]}
+{"question": "Which platforms can I export videos for?", "source": "AutoStream_FAQ.pdf", "must_include": ["YouTube", "TikTok"]}
+{"question": "What file formats can I upload?", "source": "AutoStream_FAQ.pdf", "must_include": ["MP4", "MOV"]}
+{"question": "What is the maximum upload size?", "source": "AutoStream_FAQ.pdf", "must_include": ["4 GB"]}
+{"question": "How many languages do AI captions support?", "source": "AutoStream_FAQ.pdf", "must_include": ["12 languages"]}
+{"question": "Can I cancel my subscription anytime?", "source": "AutoStream_FAQ.pdf", "must_include": ["any time"]}
+{"question": "How long does it take to render a 10-minute video?", "source": "AutoStream_FAQ.pdf", "must_include": ["3 minutes"]}
+{"question": "Is there a desktop app?", "source": "AutoStream_FAQ.pdf", "must_include": ["no desktop app"]}
+{"question": "Do you sell pizza?", "source": null, "must_include": ["don't have that information"]}
+{"question": "Who won the cricket world cup?", "source": null, "must_include": ["don't have that information"]}
+{"question": "What's the weather in Pune today?", "source": null, "must_include": ["don't have that information"]}
+{"question": "Can you write my college essay?", "source": null, "must_include": ["don't have that information"]}

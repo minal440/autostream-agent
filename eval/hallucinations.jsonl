@@ -1,0 +1,20 @@
+{"question": "How much is Pro?", "answer": "The Pro plan costs $79 per month.", "hallucinated": false}
+{"question": "How much is Pro?", "answer": "The Pro plan costs $99 per month.", "hallucinated": true}
+{"question": "How much is Basic?", "answer": "The Basic plan costs $29 per month.", "hallucinated": false}
+{"question": "How much is Basic?", "answer": "The Basic plan costs $19 per month.", "hallucinated": true}
+{"question": "What is the refund window?", "answer": "You can get a full refund within 7 days of purchase.", "hallucinated": false}
+{"question": "What is the refund window?", "answer": "You can get a full refund within 30 days of purchase.", "hallucinated": true}
+{"question": "Is there a free trial?", "answer": "Every new account gets a 14-day free trial of the Pro plan.", "hallucinated": false}
+{"question": "Is there a free trial?", "answer": "Every new account gets a 30-day free trial of the Pro plan.", "hallucinated": true}
+{"question": "How many caption languages?", "answer": "AI captions are available in 12 languages.", "hallucinated": false}
+{"question": "How many caption languages?", "answer": "AI captions are available in 40 languages.", "hallucinated": true}
+{"question": "What is the max upload?", "answer": "The maximum upload size is 4 GB per video.", "hallucinated": false}
+{"question": "What is the max upload?", "answer": "The maximum upload size is 10 GB per video.", "hallucinated": true}
+{"question": "Is there a desktop app?", "answer": "AutoStream works in the browser and there is no desktop app yet.", "hallucinated": false}
+{"question": "Is there a desktop app?", "answer": "AutoStream has a desktop app for Windows and macOS with offline editing.", "hallucinated": true}
+{"question": "Are my videos used for training?", "answer": "Your videos are never used to train AI models.", "hallucinated": false}
+{"question": "Can I export to Snapchat?", "answer": "AutoStream exports directly to Snapchat and Pinterest with one click.", "hallucinated": true}
+{"question": "Does Pro support teams?", "answer": "The Pro plan includes up to 5 team seats.", "hallucinated": false}
+{"question": "Does Pro support teams?", "answer": "The Pro plan includes unlimited team seats at no extra cost.", "hallucinated": true}
+{"question": "What payment methods are accepted?", "answer": "AutoStream accepts PayPal, UPI and cryptocurrency payments.", "hallucinated": true}
+{"question": "How long is data kept?", "answer": "Uploaded videos are stored for 30 days after export and then deleted automatically.", "hallucinated": false}
